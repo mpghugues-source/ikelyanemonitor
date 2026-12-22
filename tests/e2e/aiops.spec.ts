@@ -92,4 +92,5 @@ test("operators read the analysis in their language and can re-run it; viewers o
   await expect(panel.getByTestId("rca-narrative")).toHaveCount(0); // a narrative for the old findings is dropped
   const [row] = await query<{ count: string }>(`SELECT count(*) FROM incident_events WHERE "incidentId" = $1 AND type = 'RCA_GENERATED'`, [incidentId]);
   expect(Number(row.count)).toBe(1);
+  await fr.context().close();
 });

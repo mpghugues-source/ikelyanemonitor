@@ -17,6 +17,17 @@ export async function loginOk(page: Page, email: string, options: { locale?: "en
   await expect(page).not.toHaveURL(/\/login/);
 }
 
+/**
+ * Sign out through the header button and wait until the server has revoked the session and sent us to the
+ * login page. Clicking alone is not enough: sign-out is a Server Action, and navigating away right after the
+ * click (e.g. `login()` calling `page.goto`) can abort it on a slow machine — the session then survives, the
+ * login page redirects the still-signed-in user to the dashboard and the next `fill` times out.
+ */
+export async function logout(page: Page, locale: "en" | "fr" = "en") {
+  await page.getByRole("button", { name: locale === "fr" ? "Se déconnecter" : "Sign out" }).click();
+  await expect(page).toHaveURL(new RegExp(`/${locale}/login(\\?|$)`));
+}
+
 /** The error message of a form (Next.js also renders its own `role="alert"` route announcer). */
 export function formError(page: Page) {
   return page.locator('[role="alert"]:not(#__next-route-announcer__)');
