@@ -81,6 +81,8 @@ test("administrators write actions; operators run and cancel them; viewers only 
   await expect(viewer.getByTestId("run-action")).toHaveCount(0);
   await expect(viewer.getByTestId("cancel-execution")).toHaveCount(0);
   await expect(viewer.getByTestId("execution-row").nth(1).getByTestId("execution-reason")).toHaveText("the host does not accept remediation (agent configuration)");
+  await operator.context().close();
+  await viewer.context().close();
 });
 
 test("a remediation suggested by an alert is approved from the incident, in French too", async ({ page }) => {

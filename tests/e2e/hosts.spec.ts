@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { cleanup, makeOrg, query, type TestOrg } from "./support/db";
-import { formError, loginOk, skipBrowserValidation } from "./support/pages";
+import { formError, loginOk, skipBrowserValidation, logout } from "./support/pages";
 
 const ENDPOINT = "/api/v1/telemetry";
 
@@ -171,7 +171,7 @@ test.describe("servers and agent credentials", () => {
   test("a viewer and an operator cannot rotate or disable: no button, and no page to do it from", async ({ page }) => {
     await loginOk(page, org.owner.email);
     await register(page, "guarded.e2e.test");
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
 
     for (const who of [org.viewer, org.operator]) {
       await loginOk(page, who.email);
@@ -179,7 +179,7 @@ test.describe("servers and agent credentials", () => {
       const row = page.getByTestId("host-guarded.e2e.test");
       await expect(row).toBeVisible(); // they can read
       await expect(row.getByRole("button")).toHaveCount(0); // but not act
-      await page.getByRole("button", { name: "Sign out" }).click();
+      await logout(page);
     }
   });
 });

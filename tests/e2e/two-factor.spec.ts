@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { generateTotpCode } from "../../src/lib/auth/totp";
 import { cleanup, makeOrg, PASSWORD, type TestOrg } from "./support/db";
-import { formError, login, loginOk } from "./support/pages";
+import { formError, login, loginOk, logout } from "./support/pages";
 
 /**
  * Enrolling in the authenticator app is simulated by reading the secret straight off the page (the
@@ -69,7 +69,7 @@ test.describe("two-factor authentication", () => {
     const user = org.admin;
     await loginOk(page, user.email);
     const { recoveryCodes } = await enrollTotp(page);
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
 
     await login(page, user.email);
     await expect(page).toHaveURL(/\/en\/totp$/);
@@ -92,7 +92,7 @@ test.describe("two-factor authentication", () => {
     const user = org.viewer;
     await loginOk(page, user.email);
     await enrollTotp(page);
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
 
     await login(page, user.email);
     await expect(page).toHaveURL(/\/en\/totp$/);
@@ -127,7 +127,7 @@ test.describe("two-factor authentication", () => {
     await disableForm.getByRole("button", { name: "Disable" }).click();
     await expect(page.getByRole("button", { name: "Enable two-factor authentication" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
     await loginOk(page, user.email); // straight through, no /totp step
   });
 
@@ -137,7 +137,7 @@ test.describe("two-factor authentication", () => {
     const user = org2.operator;
     await loginOk(page, user.email);
     const { secret } = await enrollTotp(page);
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
 
     await login(page, user.email, { next: "/settings/members" });
     await expect(page).toHaveURL(/\/en\/totp$/);

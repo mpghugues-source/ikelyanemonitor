@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { cleanup, domain, makeOrg, makeUser, PASSWORD, query, type TestOrg } from "./support/db";
-import { formError, loginOk, skipBrowserValidation } from "./support/pages";
+import { formError, loginOk, skipBrowserValidation, logout } from "./support/pages";
 
 let counter = 0;
 const newEmail = (label: string) => `${label}-${Date.now().toString(36)}${++counter}@${domain}`;
@@ -109,7 +109,7 @@ test.describe("invitations", () => {
     await guest.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await guest.getByRole("button", { name: "Accept invitation" }).click();
     await expect(guest).toHaveURL(/\/en$/);
-    await guest.getByRole("button", { name: "Sign out" }).click();
+    await logout(guest);
     await loginOk(guest, email);
     await expect(guest.getByTestId("role-badge")).toHaveText("Viewer");
     await context.close();

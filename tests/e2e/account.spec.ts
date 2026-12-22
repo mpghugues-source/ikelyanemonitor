@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { cleanup, makeOrg, PASSWORD, query, type TestOrg } from "./support/db";
-import { formError, login, loginOk, skipBrowserValidation } from "./support/pages";
+import { formError, login, loginOk, skipBrowserValidation, logout } from "./support/pages";
 
 const NEW_PASSWORD = "another-Long-Passphrase-42";
 
@@ -41,9 +41,10 @@ test.describe("account and profile", () => {
     await expect(other).toHaveURL(/\/en\/login/);
     await page.goto("/en/servers");
     await expect(page.getByRole("heading", { name: "Servers" })).toBeVisible();
+    await other.context().close();
 
     // Old password is dead, new password works.
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
     await login(page, user.email);
     await expect(formError(page)).toHaveText("Incorrect email or password.");
     await loginOk(page, user.email, { password: NEW_PASSWORD });
@@ -79,7 +80,7 @@ test.describe("account and profile", () => {
     await login(page, org.admin.email, { password: "wrong-password-here" });
     await expect(formError(page)).toBeVisible();
     await loginOk(page, org.admin.email);
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await logout(page);
 
     await loginOk(page, org.owner.email);
     await page.goto("/en/settings/audit");

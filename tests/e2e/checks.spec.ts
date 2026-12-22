@@ -77,6 +77,8 @@ test("viewers get no check button; administrators get every action", async ({ br
   const failing = admin.getByTestId("endpoint-Internal admin");
   await expect(failing.getByTestId("endpoint-check-now")).toBeVisible();
   await expect(failing.getByRole("button", { name: "Delete" })).toBeVisible();
+  await viewer.context().close();
+  await admin.context().close();
 });
 
 test("the failure reason is translated", async ({ page }) => {
